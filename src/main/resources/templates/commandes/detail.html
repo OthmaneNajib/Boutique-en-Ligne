@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Détail Commande — Boutique en Ligne</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="/css/style.css" rel="stylesheet">
+</head>
+<body>
+
+<!-- ===== NAVBAR ===== -->
+<nav class="navbar-boutique">
+    <div class="container d-flex justify-content-between align-items-center">
+        <a class="navbar-brand" href="/">
+            <span class="brand-icon">🛒</span> Boutique en Ligne
+        </a>
+        <div class="d-flex gap-1">
+            <a class="nav-link" th:href="@{/produits}"><span class="nav-icon">📦</span> Produits</a>
+            <a class="nav-link" th:href="@{/clients}"><span class="nav-icon">👤</span> Clients</a>
+            <a class="nav-link active" th:href="@{/commandes}"><span class="nav-icon">📋</span> Commandes</a>
+        </div>
+    </div>
+</nav>
+
+<!-- ===== MAIN CONTENT ===== -->
+<div class="container main-content">
+
+    <!-- Page Header -->
+    <div class="page-header animate-in">
+        <h2>
+            <span class="header-icon">📋</span>
+            Commande <span style="color: var(--primary);" th:text="'#' + ${commande.id}"></span>
+        </h2>
+        <a th:href="@{/commandes}" class="btn-boutique btn-ghost" style="padding: 0.6rem 1.5rem;">
+            ← Retour aux commandes
+        </a>
+    </div>
+
+    <!-- Info Cards Row -->
+    <div class="row g-3 mb-4 animate-in-delay-1">
+        <!-- Client -->
+        <div class="col-md-3">
+            <div class="info-card">
+                <div class="info-label">👤 Client</div>
+                <div class="info-value" th:text="${commande.client?.nom ?: '—'}"></div>
+            </div>
+        </div>
+        <!-- Date -->
+        <div class="col-md-3">
+            <div class="info-card">
+                <div class="info-label">📅 Date de création</div>
+                <div class="info-value" th:text="${commande.dateCreation}"></div>
+            </div>
+        </div>
+        <!-- Statut -->
+        <div class="col-md-3">
+            <div class="info-card">
+                <div class="info-label">📌 Statut actuel</div>
+                <div class="info-value mt-1">
+                    <span th:if="${commande.statut.name() == 'EN_PREPARATION'}" class="badge-boutique badge-en-preparation">⏳ En préparation</span>
+                    <span th:if="${commande.statut.name() == 'EXPEDIEE'}" class="badge-boutique badge-expediee">🚚 Expédiée</span>
+                    <span th:if="${commande.statut.name() == 'LIVREE'}" class="badge-boutique badge-livree">✅ Livrée</span>
+                </div>
+            </div>
+        </div>
+        <!-- Total -->
+        <div class="col-md-3">
+            <div class="stats-card" style="padding: 1.25rem 1.5rem;">
+                <div class="stats-label" style="font-size:0.75rem;">💰 Total</div>
+                <div class="stats-value" style="font-size:1.5rem;" th:text="${#numbers.formatDecimal(commande.total, 1, 2)} + ' MAD'"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+
+        <!-- Left Column — Order Lines & Add Article -->
+        <div class="col-lg-8">
+
+            <!-- Order Lines -->
+            <div class="card-boutique mb-4 animate-in-delay-2">
+                <div class="card-header-boutique">
+                    <span>🛍️</span> Articles commandés
+                    <span class="ms-auto badge-boutique badge-category" th:text="${commande.lignes.size()} + ' article(s)'"></span>
+                </div>
+                <div class="card-body p-0">
+                    <table class="table-boutique" th:if="${!#lists.isEmpty(commande.lignes)}">
+                        <thead>
+                        <tr>
+                            <th>Produit</th>
+                            <th>Prix unitaire</th>
+                            <th>Quantité</th>
+                            <th style="text-align:right;">Sous-total</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="l : ${commande.lignes}">
+                            <td class="cell-name">
+                                <div class="d-flex align-items-center gap-2">
+                                    <div style="width:32px; height:32px; border-radius:8px; background:linear-gradient(135deg,#11998e,#38ef7d); display:flex; align-items:center; justify-content:center; font-size:0.8rem;">
+                                        📦
+                                    </div>
+                                    <span th:text="${l.produit.nom}"></span>
+                                </div>
+                            </td>
+                            <td class="text-muted" th:text="${#numbers.formatDecimal(l.prixUnitaire, 1, 2)} + ' MAD'"></td>
+                            <td>
+                                <span class="badge-boutique badge-category" th:text="'×' + ${l.quantite}"></span>
+                            </td>
+                            <td class="cell-price" style="text-align:right;" th:text="${#numbers.formatDecimal(l.sousTotal, 1, 2)} + ' MAD'"></td>
+                        </tr>
+                        <!-- Total row -->
+                        <tr style="background: var(--bg-table-header);">
+                            <td colspan="3" style="text-align:right; font-weight:700; border:none;">Total</td>
+                            <td style="text-align:right; font-weight:800; color:var(--primary); font-size:1.05rem; border:none;"
+                                th:text="${#numbers.formatDecimal(commande.total, 1, 2)} + ' MAD'"></td>
+                        </tr>
+                        </tbody>
+                    </table>
+                    <!-- Empty State -->
+                    <div th:if="${#lists.isEmpty(commande.lignes)}" class="empty-state">
+                        <div class="empty-icon">🛍️</div>
+                        <div class="empty-text">Aucun article dans cette commande</div>
+                        <div class="text-muted mt-1" style="font-size:0.82rem;">Utilisez le formulaire ci-dessous pour ajouter des produits</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Add Article Form -->
+            <div class="card-boutique animate-in-delay-3">
+                <div class="card-header-boutique">
+                    <span>➕</span> Ajouter un article
+                </div>
+                <div class="card-body">
+                    <form th:action="@{/commandes/detail/{id}/ajouterLigne(id=${commande.id})}"
+                          method="post" class="form-boutique">
+                        <div class="row g-3 align-items-end">
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold text-muted">Produit</label>
+                                <select name="produitId" class="form-select" required>
+                                    <option value="">— Choisir un produit —</option>
+                                    <option th:each="p : ${produits}"
+                                            th:value="${p.id}"
+                                            th:text="${p.nom} + ' — ' + ${#numbers.formatDecimal(p.prix, 1, 2)} + ' MAD'"></option>
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label small fw-semibold text-muted">Quantité</label>
+                                <input type="number" name="quantite" class="form-control"
+                                       placeholder="1" min="1" value="1" required>
+                            </div>
+                            <div class="col-md-3">
+                                <button type="submit" class="btn-boutique btn-success-gradient w-100" style="padding:0.65rem;">
+                                    ➕ Ajouter
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Right Column — Status Change -->
+        <div class="col-lg-4">
+            <div class="card-boutique animate-in-delay-2" style="position: sticky; top: 100px;">
+                <div class="card-header-boutique">
+                    <span>⚙️</span> Changer le statut
+                </div>
+                <div class="card-body">
+                    <form th:action="@{/commandes/detail/{id}/statut(id=${commande.id})}"
+                          method="post" class="form-boutique">
+
+                        <!-- Visual Status Steps -->
+                        <div class="mb-4">
+                            <div class="d-flex flex-column gap-2">
+                                <!-- EN_PREPARATION -->
+                                <div class="d-flex align-items-center gap-2 p-2 rounded-3"
+                                     th:style="${commande.statut.name() == 'EN_PREPARATION'} ? 'background:rgba(255,154,86,0.08); border-left:3px solid #e67e22;' : 'opacity:0.5;'">
+                                    <span>⏳</span>
+                                    <div>
+                                        <div style="font-size:0.82rem; font-weight:600;">En préparation</div>
+                                        <div style="font-size:0.72rem; color:var(--text-muted);">Commande en cours de préparation</div>
+                                    </div>
+                                </div>
+                                <!-- EXPEDIEE -->
+                                <div class="d-flex align-items-center gap-2 p-2 rounded-3"
+                                     th:style="${commande.statut.name() == 'EXPEDIEE'} ? 'background:rgba(79,172,254,0.08); border-left:3px solid #2980b9;' : 'opacity:0.5;'">
+                                    <span>🚚</span>
+                                    <div>
+                                        <div style="font-size:0.82rem; font-weight:600;">Expédiée</div>
+                                        <div style="font-size:0.72rem; color:var(--text-muted);">Colis en cours de livraison</div>
+                                    </div>
+                                </div>
+                                <!-- LIVREE -->
+                                <div class="d-flex align-items-center gap-2 p-2 rounded-3"
+                                     th:style="${commande.statut.name() == 'LIVREE'} ? 'background:rgba(17,153,142,0.08); border-left:3px solid #11998e;' : 'opacity:0.5;'">
+                                    <span>✅</span>
+                                    <div>
+                                        <div style="font-size:0.82rem; font-weight:600;">Livrée</div>
+                                        <div style="font-size:0.72rem; color:var(--text-muted);">Commande reçue par le client</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <label class="form-label small fw-semibold text-muted">Nouveau statut</label>
+                        <select name="statut" class="form-select mb-3">
+                            <option th:each="s : ${statuts}" th:value="${s}" th:text="${s}"
+                                    th:selected="${s == commande.statut}"></option>
+                        </select>
+                        <button type="submit" class="btn-boutique btn-primary-gradient w-100" style="padding:0.65rem;">
+                            ✓ Valider le changement
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

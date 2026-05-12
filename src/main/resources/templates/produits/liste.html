@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Produits — Boutique en Ligne</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="/css/style.css" rel="stylesheet">
+</head>
+<body>
+
+<!-- ===== NAVBAR ===== -->
+<nav class="navbar-boutique">
+    <div class="container d-flex justify-content-between align-items-center">
+        <a class="navbar-brand" href="/">
+            <span class="brand-icon">🛒</span> Boutique en Ligne
+        </a>
+        <div class="d-flex gap-1">
+            <a class="nav-link active" th:href="@{/produits}"><span class="nav-icon">📦</span> Produits</a>
+            <a class="nav-link" th:href="@{/clients}"><span class="nav-icon">👤</span> Clients</a>
+            <a class="nav-link" th:href="@{/commandes}"><span class="nav-icon">📋</span> Commandes</a>
+        </div>
+    </div>
+</nav>
+
+<!-- ===== MAIN CONTENT ===== -->
+<div class="container main-content">
+
+    <!-- Page Header -->
+    <div class="page-header animate-in">
+        <h2><span class="header-icon">📦</span> Catalogue Produits</h2>
+        <a th:href="@{/produits/nouveau}" class="btn-boutique btn-success-gradient">
+            <span>＋</span> Nouveau Produit
+        </a>
+    </div>
+
+    <!-- Filters -->
+    <div class="filter-card animate-in-delay-1">
+        <form th:action="@{/produits}" method="get" class="row g-2 align-items-end">
+            <div class="col-md-3">
+                <label class="form-label small fw-semibold text-muted">Catégorie</label>
+                <select name="categorie" class="form-select">
+                    <option value="">Toutes catégories</option>
+                    <option th:each="cat : ${categories}"
+                            th:value="${cat}" th:text="${cat}"
+                            th:selected="${cat == categorieSelectionnee}"></option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small fw-semibold text-muted">Statut</label>
+                <select name="actif" class="form-select">
+                    <option value="">Tous</option>
+                    <option value="true" th:selected="${actifSelectionne == true}">Actif</option>
+                    <option value="false" th:selected="${actifSelectionne == false}">Inactif</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small fw-semibold text-muted">Prix min</label>
+                <input type="number" name="prixMin" class="form-control"
+                       placeholder="0.00" th:value="${prixMin}">
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small fw-semibold text-muted">Prix max</label>
+                <input type="number" name="prixMax" class="form-control"
+                       placeholder="9999.99" th:value="${prixMax}">
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn-boutique btn-primary-gradient w-100">🔍 Filtrer</button>
+            </div>
+            <div class="col-md-1">
+                <a th:href="@{/produits}" class="btn-boutique btn-ghost w-100 justify-content-center">Reset</a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Products Table -->
+    <div class="card-boutique animate-in-delay-2">
+        <div class="card-body p-0">
+            <table class="table-boutique">
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Nom</th>
+                    <th>Catégorie</th>
+                    <th>Prix</th>
+                    <th>Stock</th>
+                    <th>Statut</th>
+                    <th>Actions</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="p : ${produits}">
+                    <td class="cell-id" th:text="'#' + ${p.id}"></td>
+                    <td class="cell-name" th:text="${p.nom}"></td>
+                    <td><span class="badge-boutique badge-category" th:text="${p.categorie}"></span></td>
+                    <td class="cell-price" th:text="${#numbers.formatDecimal(p.prix, 1, 2)} + ' MAD'"></td>
+                    <td>
+                        <span th:text="${p.stock}"
+                              th:class="${p.stock < 5} ? 'cell-stock-low' : ''"></span>
+                        <span th:if="${p.stock < 5}" class="ms-1" style="font-size:0.75rem">⚠️</span>
+                    </td>
+                    <td>
+                        <span th:if="${p.actif}" class="badge-boutique badge-actif">● Actif</span>
+                        <span th:unless="${p.actif}" class="badge-boutique badge-inactif">● Inactif</span>
+                    </td>
+                    <td>
+                        <div class="cell-actions">
+                            <a th:href="@{/produits/modifier/{id}(id=${p.id})}"
+                               class="btn-boutique btn-sm-pill btn-warning-gradient btn-icon" title="Modifier">✏️</a>
+                            <a th:href="@{/produits/toggle/{id}(id=${p.id})}"
+                               class="btn-boutique btn-sm-pill btn-info-gradient btn-icon" title="Toggle">🔄</a>
+                            <a th:href="@{/produits/supprimer/{id}(id=${p.id})}"
+                               class="btn-boutique btn-sm-pill btn-danger-gradient btn-icon"
+                               onclick="return confirm('Êtes-vous sûr de vouloir supprimer ce produit ?')" title="Supprimer">🗑️</a>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+            <!-- Empty State -->
+            <div th:if="${#lists.isEmpty(produits)}" class="empty-state">
+                <div class="empty-icon">📦</div>
+                <div class="empty-text">Aucun produit trouvé</div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

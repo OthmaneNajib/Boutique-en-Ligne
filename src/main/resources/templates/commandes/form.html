@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nouvelle Commande — Boutique en Ligne</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="/css/style.css" rel="stylesheet">
+</head>
+<body>
+
+<!-- ===== NAVBAR ===== -->
+<nav class="navbar-boutique">
+    <div class="container d-flex justify-content-between align-items-center">
+        <a class="navbar-brand" href="/">
+            <span class="brand-icon">🛒</span> Boutique en Ligne
+        </a>
+        <div class="d-flex gap-1">
+            <a class="nav-link" th:href="@{/produits}"><span class="nav-icon">📦</span> Produits</a>
+            <a class="nav-link" th:href="@{/clients}"><span class="nav-icon">👤</span> Clients</a>
+            <a class="nav-link active" th:href="@{/commandes}"><span class="nav-icon">📋</span> Commandes</a>
+        </div>
+    </div>
+</nav>
+
+<!-- ===== MAIN CONTENT ===== -->
+<div class="container main-content">
+
+    <div class="form-card animate-in" style="max-width: 520px;">
+        <div class="card-boutique">
+            <div class="card-body" style="padding: 2.5rem;">
+
+                <!-- Title -->
+                <div class="d-flex align-items-center gap-3 mb-1">
+                    <div style="width:48px; height:48px; border-radius:14px; background:linear-gradient(135deg, #4facfe, #00f2fe); display:flex; align-items:center; justify-content:center; font-size:1.4rem; box-shadow: 0 4px 12px rgba(79,172,254,0.3);">
+                        📋
+                    </div>
+                    <div>
+                        <h3 class="form-title">Nouvelle Commande</h3>
+                        <p class="form-subtitle">Créez une commande pour un client existant</p>
+                    </div>
+                </div>
+                <hr class="form-divider">
+
+                <!-- Form -->
+                <form th:action="@{/commandes/nouvelle}" method="post" class="form-boutique">
+
+                    <!-- Client Selection -->
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold" style="font-size: 0.85rem; color: var(--text-secondary);">
+                            Sélectionner un client *
+                        </label>
+                        <select name="clientId" class="form-select" required style="padding: 0.85rem 1rem; border-radius: var(--radius-md); border: 2px solid #e8eaf0; font-size: 0.9rem;">
+                            <option value="">— Choisir un client —</option>
+                            <option th:each="c : ${clients}"
+                                    th:value="${c.id}" th:text="${c.nom} + ' (' + ${c.email} + ')'"></option>
+                        </select>
+                    </div>
+
+                    <!-- Info callout -->
+                    <div style="background: rgba(79,172,254,0.06); border-radius: var(--radius-md); padding: 1rem 1.25rem; margin-bottom: 1.5rem; border-left: 3px solid var(--info);">
+                        <div style="font-size: 0.82rem; color: var(--text-secondary);">
+                            💡 <strong>Astuce :</strong> Après la création, vous pourrez ajouter des articles et changer le statut de la commande.
+                        </div>
+                    </div>
+
+                    <!-- Actions -->
+                    <div class="d-flex gap-2 pt-1">
+                        <button type="submit" class="btn-boutique btn-success-gradient" style="padding: 0.7rem 2rem;">
+                            🚀 Créer la commande
+                        </button>
+                        <a th:href="@{/commandes}" class="btn-boutique btn-ghost" style="padding: 0.7rem 2rem;">
+                            Annuler
+                        </a>
+                    </div>
+                </form>
+
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
